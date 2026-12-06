@@ -28,7 +28,7 @@ export function createAuthRouter(): Router {
     try {
       const ticket = await googleClient.verifyIdToken({
         idToken: credential,
-        audience: process.env.GOOGLE_CLIENT_ID,
+        audience: process.env.GOOGLE_CLIENT_ID || undefined,
       });
 
       const payload = ticket.getPayload();
@@ -47,12 +47,37 @@ export function createAuthRouter(): Router {
       const user: User = { id: userId, name, email, picture: picture || '' };
 
       upsertUser(user);
-      setSessionCookie(res, userId);
+      setSessionCookie(res, user);
 
       res.json({ success: true, user });
     } catch (error) {
       console.error('Google Auth Error:', error instanceof Error ? error.message : error);
       res.status(401).json({ error: 'فشل التحقق من Google Token' });
+    }
+  });
+
+  router.post('/auth/firebase', (req, res) => {
+    const { uid, name, email, picture } = req.body ?? {};
+    if (!uid || !email) {
+      res.status(400).json({ error: 'بيانات حساب Firebase غير مكتملة.' });
+      return;
+    }
+
+    try {
+      const user: User = {
+        id: String(uid),
+        name: String(name || String(email).split('@')[0]),
+        email: String(email),
+        picture: String(picture || ''),
+      };
+
+      upsertUser(user);
+      setSessionCookie(res, user);
+
+      res.json({ success: true, user });
+    } catch (error) {
+      console.error('Firebase Auth Sync Error:', error);
+      res.status(500).json({ error: 'فشل مزامنة جلسة الحساب.' });
     }
   });
 
@@ -68,17 +93,17 @@ export function createAuthRouter(): Router {
       };
 
       upsertUser(demoUser);
-      setSessionCookie(res, demoUser.id);
+      setSessionCookie(res, demoUser);
 
       res.json({ success: true, user: demoUser });
     } catch (error) {
       console.error('Demo login error:', error);
-      res.status(500).json({ error: 'Failed to login with demo account' });
+      res.status(500).json({ error: 'فشل تسجيل الدخول التجريبي.' });
     }
   });
 
   router.get('/auth/me', requireAuth, (req: AuthenticatedRequest, res) => {
-    const user = req.userId ? getUserById(req.userId) : undefined;
+    const user = (req.userId ? getUserById(req.userId) : undefined) || req.sessionUser;
     if (!user) {
       res.status(404).json({ error: 'المستخدم غير موجود' });
       return;

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { auth, provider, signInWithPopup } from '../../firebase';
 import { useAuth } from '../../lib/AuthContext';
 
 export const GoogleLoginButton: React.FC = () => {
@@ -7,6 +8,11 @@ export const GoogleLoginButton: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [clientId, setClientId] = useState<string | null>(null);
 
+  const reportError = (msg: string) => {
+    setError(msg);
+    window.showToast?.(`❌ ${msg}`, 4000);
+  };
+
   useEffect(() => {
     const viteClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
     if (viteClientId) {
@@ -14,21 +20,21 @@ export const GoogleLoginButton: React.FC = () => {
       return;
     }
 
-    fetch('/api/config')
+    fetch('/api/config', { credentials: 'include' })
       .then((res) => {
-        const contentType = res.headers.get('content-type');
-        if (!res.ok || !contentType || contentType.indexOf('application/json') === -1) {
-          throw new Error('API route /api/config returned HTML or error ' + res.status);
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          return null;
         }
         return res.json();
       })
       .then((data) => {
-        if (data.googleClientId) {
+        if (data?.googleClientId) {
           setClientId(data.googleClientId);
         }
       })
-      .catch((err) => {
-        console.error('Failed to load Google Config', err);
+      .catch(() => {
+        // Fallback to Firebase Auth popup when custom OAuth client ID is unavailable
       });
   }, []);
 
@@ -49,24 +55,24 @@ export const GoogleLoginButton: React.FC = () => {
         try {
           const res = await fetch('/api/auth/google', {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ credential: event.data.idToken }),
           });
 
-          const contentType = res.headers.get('content-type');
-          if (!res.ok || !contentType || contentType.indexOf('application/json') === -1) {
-            setError('فشل الاتصال بالخادم.');
-            return;
-          }
+          const contentType = res.headers.get('content-type') || '';
+          const data = contentType.includes('application/json')
+            ? await res.json().catch(() => ({}))
+            : {};
 
-          const data = await res.json();
-          if (res.ok && data.success) {
+          if (res.ok && data.success && data.user) {
             login(data.user);
+            window.showToast?.('✅ تم تسجيل الدخول بنجاح');
           } else {
-            setError(data.error || 'فشل تسجيل الدخول من الخادم.');
+            reportError(data.error || `فشل تسجيل الدخول من الخادم (${res.status}).`);
           }
         } catch (err: any) {
-          setError('حدث خطأ أثناء الاتصال بالخادم: ' + err.message);
+          reportError('حدث خطأ أثناء الاتصال بالخادم: ' + err.message);
         } finally {
           setLoading(false);
         }
@@ -77,9 +83,62 @@ export const GoogleLoginButton: React.FC = () => {
     return () => window.removeEventListener('message', handleMessage);
   }, [login]);
 
+  const handleFirebaseGoogleLogin = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const fbUser = result.user;
+      const userPayload = {
+        uid: fbUser.uid,
+        name: fbUser.displayName || fbUser.email?.split('@')[0] || 'مستخدم',
+        email: fbUser.email || '',
+        picture: fbUser.photoURL || '',
+      };
+
+      // Sync stateless server session cookie (non-blocking if backend is restarting)
+      try {
+        await fetch('/api/auth/firebase', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(userPayload),
+        });
+      } catch {
+        // Firebase client session remains active even if cookie sync fails
+      }
+
+      login({
+        id: userPayload.uid,
+        name: userPayload.name,
+        email: userPayload.email,
+        picture: userPayload.picture,
+      });
+      window.showToast?.('✅ تم تسجيل الدخول بحساب Google بنجاح');
+    } catch (err: any) {
+      const code = err?.code || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setLoading(false);
+        return;
+      }
+      if (code === 'auth/unauthorized-domain') {
+        reportError(
+          `النطاق (${window.location.hostname}) غير مضاف في Firebase Authorized Domains. يمكنك استخدام الدخول التجريبي مؤقتاً.`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        reportError('المتصفح حظر نافذة تسجيل الدخول المنبثقة. يرجى السماح بها.');
+      } else {
+        reportError('تعذر تسجيل الدخول بحساب Google. يمكنك تجربة الدخول التجريبي.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleGoogleLogin = () => {
+    // Prefer Firebase Auth when GOOGLE_CLIENT_ID is not configured on the server
     if (!clientId) {
-      window.showToast?.('⚠️ Google Client ID غير مهيّأ، يمكنك استخدام الدخول التجريبي');
+      void handleFirebaseGoogleLogin();
       return;
     }
 
@@ -107,7 +166,7 @@ export const GoogleLoginButton: React.FC = () => {
 
       if (!popup) {
         setLoading(false);
-        setError('تم حظر النافذة المنبثقة من المتصفح.');
+        reportError('تم حظر النافذة المنبثقة من المتصفح.');
         return;
       }
 
@@ -119,7 +178,7 @@ export const GoogleLoginButton: React.FC = () => {
       }, 1000);
     } catch (err: any) {
       setLoading(false);
-      setError('فشل فتح نافذة تسجيل الدخول: ' + err.message);
+      reportError('فشل فتح نافذة تسجيل الدخول: ' + err.message);
     }
   };
 
@@ -129,19 +188,24 @@ export const GoogleLoginButton: React.FC = () => {
     try {
       const res = await fetch('/api/auth/demo', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({}),
       });
 
-      const data = await res.json();
-      if (res.ok && data.success) {
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await res.json().catch(() => ({}))
+        : {};
+
+      if (res.ok && data.success && data.user) {
         login(data.user);
         window.showToast?.('✅ تم تسجيل الدخول التجريبي');
       } else {
-        setError('فشل تسجيل الدخول التجريبي.');
+        reportError(data.error || `فشل تسجيل الدخول التجريبي (${res.status}).`);
       }
     } catch {
-      setError('حدث خطأ في الاتصال بالخادم.');
+      reportError('حدث خطأ في الاتصال بالخادم.');
     } finally {
       setLoading(false);
     }

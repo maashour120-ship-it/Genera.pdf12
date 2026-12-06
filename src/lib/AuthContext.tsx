@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { auth, onAuthStateChanged, signOut } from '../firebase';
 
 export interface User {
   id: string;
@@ -32,11 +33,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const checkSession = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/auth/me');
-      const contentType = res.headers.get("content-type");
-      if (res.ok && contentType && contentType.indexOf("application/json") !== -1) {
+      const res = await fetch('/api/auth/me', { credentials: 'include' });
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
         const data = await res.json();
-        setUser(data.user);
+        if (data.user) {
+          setUser(data.user);
+          return;
+        }
+      }
+
+      if (auth.currentUser) {
+        const fbUser = auth.currentUser;
+        setUser({
+          id: fbUser.uid,
+          name: fbUser.displayName || fbUser.email?.split('@')[0] || 'مستخدم',
+          email: fbUser.email || '',
+          picture: fbUser.photoURL || '',
+        });
       } else {
         setUser(null);
       }
@@ -50,6 +64,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     checkSession();
+    const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
+      if (fbUser) {
+        setUser((prev) =>
+          prev || {
+            id: fbUser.uid,
+            name: fbUser.displayName || fbUser.email?.split('@')[0] || 'مستخدم',
+            email: fbUser.email || '',
+            picture: fbUser.photoURL || '',
+          }
+        );
+      }
+    });
+    return () => unsubscribe();
   }, []);
 
   const login = (newUser: User) => {
@@ -59,7 +86,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = async () => {
     try {
       setUser(null);
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await Promise.allSettled([
+        fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }),
+        signOut(auth),
+      ]);
     } catch (err) {
       console.error('Logout failed', err);
     }
