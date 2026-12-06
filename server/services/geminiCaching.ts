@@ -1,6 +1,6 @@
 import {
   FAST_TEXT_MODEL,
-  getFastGenerationConfig,
+  generateTextSmart,
   getGemini,
 } from './gemini.ts';
 import { searchInVectorDB } from './ragVectorStore.ts';
@@ -41,17 +41,11 @@ export async function askQuestionWithCache(
   question: string,
   customApiKey?: string
 ): Promise<string> {
-  const ai = getGemini(customApiKey);
-  const result = await ai.models.generateContent({
-    model: FAST_TEXT_MODEL,
-    contents: question,
-    config: {
-      ...getFastGenerationConfig(),
-      cachedContent: cacheName,
-    },
+  const result = await generateTextSmart(question, customApiKey, {
+    cachedContent: cacheName,
   });
 
-  return result.text || '';
+  return result.text;
 }
 
 /**
@@ -77,12 +71,6 @@ ${relevantContext}
 [سؤال المستخدم]:
 ${question}`;
 
-  const ai = getGemini(customApiKey);
-  const result = await ai.models.generateContent({
-    model: FAST_TEXT_MODEL,
-    contents: prompt,
-    config: getFastGenerationConfig(),
-  });
-
-  return result.text || '';
+  const result = await generateTextSmart(prompt, customApiKey);
+  return result.text;
 }

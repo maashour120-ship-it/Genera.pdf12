@@ -44,12 +44,12 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onClose }) => 
     const trimmed = inputKey.trim();
 
     if (!trimmed) {
-      setStatus({ type: 'error', message: 'يرجى إدخال مفتاح Gemini API أولاً.' });
+      setStatus({ type: 'error', message: 'يرجى إدخال مفتاح API أولاً.' });
       return;
     }
 
-    if (trimmed.length < 20) {
-      setStatus({ type: 'error', message: 'صيغة المفتاح غير صحيحة. تأكد من نسخه كاملاً.' });
+    if (trimmed.length < 10) {
+      setStatus({ type: 'error', message: 'صيغة المفتاح قصيرة جداً. تأكد من نسخه كاملاً.' });
       return;
     }
 
@@ -63,25 +63,40 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onClose }) => 
           'Content-Type': 'application/json',
           [USER_API_KEY_HEADER]: trimmed,
         },
+        body: JSON.stringify({ apiKey: trimmed }),
       });
 
-      const data = await res.json().catch(() => ({}));
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await res.json().catch(() => ({}))
+        : {};
 
       if (!res.ok || !data.valid) {
+        const fallbackMsg =
+          res.status === 404
+            ? 'مسار التحقق غير متاح على الخادم حالياً (404). أعد نشر آخر تحديث للخادم.'
+            : res.status >= 500
+              ? `حدث خطأ مؤقت في الخادم (${res.status}). حاول مرة أخرى.`
+              : 'تعذر التحقق من صحة المفتاح. تأكد من أنه مفتاح صالح ومفعّل.';
+
         setStatus({
           type: 'error',
-          message: data.error || 'تعذر التحقق من صحة المفتاح. تأكد من أنه مفتاح Gemini صالح.',
+          message: data.error || fallbackMsg,
         });
         return;
       }
 
       setUserApiKey(trimmed);
       setHasSavedKey(true);
-      setStatus({ type: 'success', message: 'تم التحقق من المفتاح وحفظه بأمان في متصفحك!' });
-      window.showToast?.('✅ تم تفعيل مفتاح API الخاص بك بنجاح');
+      const keyLabel = data.providerLabel || 'AI';
+      setStatus({
+        type: 'success',
+        message: `تم التحقق من مفتاح ${keyLabel} وحفظه بأمان في متصفحك!`,
+      });
+      window.showToast?.(`✅ تم تفعيل مفتاح ${keyLabel} بنجاح`);
       setTimeout(() => onClose(), 900);
     } catch {
-      setStatus({ type: 'error', message: 'حدث خطأ أثناء الاتصال بالخادم للتحقق من المفتاح.' });
+      setStatus({ type: 'error', message: 'تعذر الاتصال بالخادم للتحقق من المفتاح. تحقق من الإنترنت وحاول مجدداً.' });
     } finally {
       setIsVerifying(false);
     }
@@ -121,10 +136,10 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onClose }) => 
           </div>
           <div>
             <h2 id="api-modal-title" className="api-modal-title">
-              مفتاح Gemini API الخاص بك
+              مفتاح AI API الخاص بك
             </h2>
             <p className="api-modal-subtitle">
-              أضف مفتاحك الخاص لاستخدام أدوات الذكاء الاصطناعي بحصتك الشخصية دون حدود مشتركة.
+              يدعم جميع المفاتيح تلقائياً: Google AI Studio (AIza...) و Vertex AI (AQ....) و OpenAI و OpenRouter و Groq و Claude و DeepSeek.
             </p>
           </div>
         </div>
@@ -140,7 +155,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onClose }) => 
 
         <form onSubmit={handleSave} className="api-modal-form">
           <label htmlFor="user-gemini-key-input" className="api-modal-label">
-            مفتاح Google Gemini API
+            مفتاح API (Gemini / Vertex AI / OpenAI / Groq / OpenRouter / Claude)
           </label>
           <div className="api-input-group">
             <input
@@ -148,7 +163,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onClose }) => 
               type={showKey ? 'text' : 'password'}
               value={inputKey}
               onChange={(e) => setInputKey(e.target.value)}
-              placeholder="AIzaSy..."
+              placeholder="AIzaSy... أو AQ.... أو sk-... أو gsk_..."
               autoComplete="off"
               spellCheck={false}
               dir="ltr"

@@ -1,9 +1,5 @@
 import fs from 'fs';
-import {
-  FAST_TEXT_MODEL,
-  getFastGenerationConfig,
-  getGemini,
-} from './gemini.ts';
+import { generateTextSmart, streamTextSmart } from './gemini.ts';
 
 // Polyfills for Promise methods required by newer pdfjs-dist versions in older Node environments
 if (typeof (Promise as any).withResolvers === 'undefined') {
@@ -263,30 +259,23 @@ export async function processScannedPdfWithGemini(
   mimeType = 'application/pdf',
   customApiKey?: string
 ): Promise<string> {
-  try {
-    const dataBuffer = await fs.promises.readFile(filePath);
-    const base64Data = dataBuffer.toString('base64');
-    const ai = getGemini(customApiKey);
+  const dataBuffer = await fs.promises.readFile(filePath);
+  const base64Data = dataBuffer.toString('base64');
 
-    const result = await ai.models.generateContent({
-      model: FAST_TEXT_MODEL,
-      contents: [
-        {
-          inlineData: {
-            data: base64Data,
-            mimeType,
-          },
+  const result = await generateTextSmart(
+    [
+      {
+        inlineData: {
+          data: base64Data,
+          mimeType,
         },
-        { text: OCR_PROMPT },
-      ],
-      config: getFastGenerationConfig(),
-    });
+      },
+      { text: OCR_PROMPT },
+    ],
+    customApiKey
+  );
 
-    return result.text || '';
-  } catch (error) {
-    console.error('OCR Processing Error:', error);
-    throw new Error('عطل في معالجة الصور واستخراج النصوص (OCR)');
-  }
+  return result.text;
 }
 
 /**
@@ -300,11 +289,9 @@ export async function streamScannedFileWithGemini(
 ): Promise<string> {
   const dataBuffer = await fs.promises.readFile(filePath);
   const base64Data = dataBuffer.toString('base64');
-  const ai = getGemini(customApiKey);
 
-  const stream = await ai.models.generateContentStream({
-    model: FAST_TEXT_MODEL,
-    contents: [
+  const stream = await streamTextSmart(
+    [
       {
         inlineData: {
           data: base64Data,
@@ -313,8 +300,8 @@ export async function streamScannedFileWithGemini(
       },
       { text: OCR_PROMPT },
     ],
-    config: getFastGenerationConfig(),
-  });
+    customApiKey
+  );
 
   let fullText = '';
   for await (const chunk of stream) {

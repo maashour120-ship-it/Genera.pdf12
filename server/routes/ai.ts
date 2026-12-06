@@ -1,13 +1,11 @@
 import fs from 'fs';
 import { Router } from 'express';
 import type { Multer } from 'multer';
-import { ThinkingLevel } from '@google/genai';
 import {
-  FAST_TEXT_MODEL,
-  ULTRA_FAST_MODEL,
-  getFastGenerationConfig,
-  getGemini,
+  generateTextSmart,
   handleGeminiError,
+  streamTextSmart,
+  verifyUserApiKey,
 } from '../services/gemini.ts';
 import {
   extractTextPipeline,
@@ -57,15 +55,13 @@ export function createAiRouter(upload: Multer): Router {
 
       const cleanPrompt = validateAiPrompt(req.body?.prompt);
       const userApiKey = req.header(USER_API_KEY_HEADER)?.trim() || undefined;
-      const ai = getGemini(userApiKey);
 
-      const result = await ai.models.generateContent({
-        model: FAST_TEXT_MODEL,
-        contents: [{ role: 'user', parts: [{ text: cleanPrompt }] }],
-        config: getFastGenerationConfig(),
-      });
+      const result = await generateTextSmart(
+        [{ role: 'user', parts: [{ text: cleanPrompt }] }],
+        userApiKey
+      );
 
-      res.json({ result: result.text || '' });
+      res.json({ result: result.text, model: result.model });
     } catch (error) {
       const friendlyError = handleGeminiError(error);
       res.status(500).json({ error: friendlyError.message });
@@ -87,15 +83,13 @@ export function createAiRouter(upload: Multer): Router {
 
       const cleanPrompt = validateAiPrompt(req.body?.prompt);
       const userApiKey = req.header(USER_API_KEY_HEADER)?.trim() || undefined;
-      const ai = getGemini(userApiKey);
+
+      const stream = await streamTextSmart(
+        [{ role: 'user', parts: [{ text: cleanPrompt }] }],
+        userApiKey
+      );
 
       initSseResponse(res);
-
-      const stream = await ai.models.generateContentStream({
-        model: FAST_TEXT_MODEL,
-        contents: [{ role: 'user', parts: [{ text: cleanPrompt }] }],
-        config: getFastGenerationConfig(),
-      });
 
       for await (const chunk of stream) {
         if (clientClosed) break;
@@ -122,22 +116,17 @@ export function createAiRouter(upload: Multer): Router {
 
   router.post('/gemini/verify', async (req, res) => {
     try {
-      const userApiKey = req.header(USER_API_KEY_HEADER)?.trim();
+      const userApiKey =
+        req.header(USER_API_KEY_HEADER)?.trim() ||
+        (typeof req.body?.apiKey === 'string' ? req.body.apiKey.trim() : '');
+
       if (!userApiKey) {
-        res.status(400).json({ error: 'يرجى إدخال مفتاح API للتحقق منه.' });
+        res.status(400).json({ valid: false, error: 'يرجى إدخال مفتاح API للتحقق منه.' });
         return;
       }
 
-      const ai = getGemini(userApiKey);
-      await ai.models.generateContent({
-        model: ULTRA_FAST_MODEL,
-        contents: [{ role: 'user', parts: [{ text: 'ping' }] }],
-        config: {
-          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
-        },
-      });
-
-      res.json({ valid: true });
+      const verification = await verifyUserApiKey(userApiKey);
+      res.json(verification);
     } catch (error) {
       const friendlyError = handleGeminiError(error);
       res.status(400).json({ valid: false, error: friendlyError.message });
@@ -163,11 +152,8 @@ export function createAiRouter(upload: Multer): Router {
         extractedText = await extractTextPipeline(filePath, userApiKey);
       } else {
         const base64Data = (await fs.promises.readFile(filePath)).toString('base64');
-        const ai = getGemini(userApiKey);
-
-        const result = await ai.models.generateContent({
-          model: FAST_TEXT_MODEL,
-          contents: [
+        const result = await generateTextSmart(
+          [
             {
               inlineData: {
                 data: base64Data,
@@ -176,10 +162,10 @@ export function createAiRouter(upload: Multer): Router {
             },
             { text: IMAGE_OCR_PROMPT },
           ],
-          config: getFastGenerationConfig(),
-        });
+          userApiKey
+        );
 
-        extractedText = result.text || '';
+        extractedText = result.text;
       }
 
       safeUnlink(filePath);

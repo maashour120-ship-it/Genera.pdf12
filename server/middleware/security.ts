@@ -7,7 +7,7 @@ const CSP_DIRECTIVES = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "worker-src 'self' blob:",
-  "connect-src 'self' https://generativelanguage.googleapis.com blob: https://unpkg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com",
+  "connect-src 'self' https://generativelanguage.googleapis.com https://aiplatform.googleapis.com blob: https://unpkg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com",
 ].join('; ');
 
 const BLOCKED_PATHS = ['/.env', '/config', '/.git'];
