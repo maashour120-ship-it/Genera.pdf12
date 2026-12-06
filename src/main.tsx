@@ -1,14 +1,22 @@
 import './index.css';
 
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HeaderControls } from './components/auth/HeaderControls';
-import PdfFormsPage from './components/pdf-forms/PdfFormsPage';
-import TemplatesPage from './components/templates/TemplatesPage';
 import { db, doc, getDocFromServer } from './firebase';
 import { AuthProvider } from './lib/AuthContext';
 import { registerHistoryGlobals } from './lib/history';
 import { registerAndInitTools } from './tools';
+
+const TemplatesPage = lazy(() => import('./components/templates/TemplatesPage'));
+const PdfFormsPage = lazy(() => import('./components/pdf-forms/PdfFormsPage'));
+
+const islandFallback = (
+  <div className="ai-loading">
+    <div className="spinner" />
+    <p>جاري تحميل الأداة...</p>
+  </div>
+);
 
 async function verifyFirebaseConnection(): Promise<void> {
   try {
@@ -26,13 +34,21 @@ function mountReactIslands(): void {
     templatesContainer.innerHTML = '<div id="react-templates-root"></div>';
     const rootEl = document.getElementById('react-templates-root');
     if (rootEl) {
-      createRoot(rootEl).render(<TemplatesPage />);
+      createRoot(rootEl).render(
+        <Suspense fallback={islandFallback}>
+          <TemplatesPage />
+        </Suspense>
+      );
     }
   }
 
   const formsRootEl = document.getElementById('react-forms-root');
   if (formsRootEl) {
-    createRoot(formsRootEl).render(<PdfFormsPage />);
+    createRoot(formsRootEl).render(
+      <Suspense fallback={islandFallback}>
+        <PdfFormsPage />
+      </Suspense>
+    );
   }
 
   const authContainer = document.getElementById('auth-container');
