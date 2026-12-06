@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>أدوات PDF الذكية | GeneralPDF</title>
+<link rel="icon" type="image/jpeg" href="/assets/aistudio/IMG-20260501-WA0020_da02cb7c.jpg" />
+<link rel="apple-touch-icon" href="/assets/aistudio/IMG-20260501-WA0020_da02cb7c.jpg" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script type="module" src="/src/main.tsx"></script>
+<meta name="description" content="أدوات PDF الذكية لمعالجة ودمج وتقسيم وضغط وتوقيع وتلخيص وترجمة ملفات PDF." />
+<script>(function(){if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark");})();</script>
+</head>
+<body>
+<div class="frosted-bg-1"></div>
+<div class="frosted-bg-2"></div>
+<header>
+  <div class="header-inner">
+    <div class="header-start">
+      <a class="logo" onclick="goPage('home')" href="#">
+        <div class="logo-icon">
+          <img src="/assets/aistudio/IMG-20260501-WA0020_da02cb7c.jpg" alt="GeneralPDF" class="logo-img" />
+        </div>
+        <span class="logo-text" id="logoText">أدوات PDF الذكية</span>
+      </a>
+      <nav id="mainNav">
+        <button class="nav-toggle" id="navToggle" onclick="toggleNavMenu()" aria-label="فتح القائمة">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span id="navLabel">القائمة</span>
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </nav>
+    </div>
+    <div class="header-btns" id="auth-container"></div>
+  </div>
+</header>
+<div class="nav-dropdown" id="navDropdown">
+  <button class="nav-link active" onclick="navGoPage('home')" data-page="home">🏠 <span>الرئيسية</span></button>
+  <button class="nav-link" onclick="navGoPage('tools')" data-page="tools">🖥️ <span>أدوات عادية</span></button>
+  <button class="nav-link" onclick="navGoPage('aitools')" data-page="aitools">🤖 <span>أدوات AI</span></button>
+  <button class="nav-link" onclick="navGoPage('organize')" data-page="organize">📋 <span>تنظيم</span></button>
+  <button class="nav-link" onclick="navGoPage('templates')" data-page="templates">📄 <span>القوالب</span></button>
+  <button class="nav-link" onclick="navGoPage('sign')" data-page="sign">✍️ <span>التوقيع</span></button>
+  <button class="nav-link" onclick="navGoPage('encryption')" data-page="encryption">🔒 <span>الحماية</span></button>
+  <button class="nav-link" onclick="navGoPage('history')" data-page="history">📜 <span>السجل</span></button>
+  <button class="nav-link" onclick="navGoPage('forms')" data-page="forms">📋 <span>النماذج</span></button>
+</div>
+<main>
+<div class="page active" id="page-home">
+  <div class="grid12" style="margin-bottom:20px;">
+    <div class="card" onclick="goPage('tools')" style="grid-column:span 4;">
+      <div class="icon-box" style="background:#eff6ff;color:#3b82f6;">🗂️</div>
+      <h3>دمج وتقسيم الملفات</h3>
+      <p>دمج عدة مستندات في ملف واحد أو تقسيم ملف PDF كبير إلى صفحات منفصلة.</p>
+    </div>
+    <div class="card" onclick="goPage('aitools')" style="grid-column:span 4;border-color:#bfdbfe;box-shadow:0 0 0 2px rgba(59,130,246,.15);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div class="icon-box" style="background:#1d4ed8;color:#fff;">🤖</div>
+        <span class="ai-badge">AI Powered</span>
+      </div>
+      <h3>الدردشة والتلخيص</h3>
+      <p>استخدم الذكاء الاصطناعي لتحليل ملفاتك وطرح الأسئلة واستخراج الخلاصات.</p>
+    </div>
+    <div class="card" onclick="goPage('encryption')" style="grid-column:span 4;">
+      <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🔒</div>
+      <h3>التشفير العسكري</h3>
+      <p>حماية ملفاتك بتقنية AES-256-GCM الحقيقية.</p>
+    </div>
+  </div>
+  <div class="grid12">
+    <div class="hero-banner">
+      <svg class="hero-blob" viewBox="0 0 200 200"><path fill="#fff" d="M44.7,-76.4C58.8,-69.2,71.8,-59.1,79.6,-45.8C87.4,-32.5,90,-16.3,88.5,-0.9C86.9,14.6,81.1,29.1,72.4,41.4C63.6,53.8,51.8,63.9,38.5,71.1C25.2,78.3,10.3,82.5,-3.8,89.1C-17.9,95.7,-31.2,104.7,-42.6,101.9C-54,99.1,-63.5,84.5,-71,70.8C-78.5,57.1,-84.1,44.4,-88.1,31C-92.1,17.6,-94.5,3.6,-92,-9.5C-89.4,-22.6,-82,-34.7,-72.1,-44.6C-62.2,-54.5,-49.8,-62.1,-37.2,-70.3C-24.6,-78.5,-11.7,-87.3,1.9,-90.6C15.6,-93.9,30.6,-83.6,44.7,-76.4Z" transform="translate(100 100)"/></svg>
+      <h2>جاهز لمعالجة ملفاتك؟</h2>
+      <p>جميع العمليات تتم في المتصفح لضمان خصوصيتك التامة.</p>
+      <button class="btn-white" onclick="goPage('tools')">ابدأ الآن →</button>
+    </div>
+    <div class="stats-col">
+      <div class="stat-card"><div class="stat-num">+15</div><div class="stat-label">أداة احترافية</div></div>
+      <div class="stat-card"><div class="stat-num">100%</div><div class="stat-label">آمن ومحلي</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLS -->
+<div class="page" id="page-tools">
+  <div class="page-title text-center">
+    <h1>الأدوات العادية</h1>
+    <p>مجموعة شاملة من أدوات معالجة PDF</p>
+  </div>
+  <div class="grid3">
+    <div class="card" onclick="goPage('merge')"><div class="icon-box" style="background:#eff6ff;color:#3b82f6;">🗂️</div><h3>دمج PDF</h3><p>دمج عدة ملفات PDF في ملف واحد بسهولة.</p></div>
+    <div class="card" onclick="goPage('split')"><div class="icon-box" style="background:#eef2ff;color:#6366f1;">✂️</div><h3>تقسيم PDF</h3><p>فصل صفحة أو مجموعة صفحات من ملف PDF.</p></div>
+    <div class="card" onclick="goPage('compress')"><div class="icon-box" style="background:#f0fdf4;color:#22c55e;">📦</div><h3>ضغط PDF</h3><p>تقليل حجم ملف PDF مع الحفاظ على الجودة.</p></div>
+    <div class="card" onclick="goPage('view')"><div class="icon-box" style="background:#ecfeff;color:#06b6d4;">👁️</div><h3>عرض PDF</h3><p>تصفح ملفات PDF بسلاسة داخل المتصفح.</p></div>
+    <div class="card" onclick="goPage('img2pdf')"><div class="icon-box" style="background:#fff7ed;color:#f97316;">🖼️</div><h3>صورة إلى PDF</h3><p>تحويل الصور (JPG, PNG) إلى صفحات PDF.</p></div>
+    <div class="card" onclick="goPage('create')"><div class="icon-box" style="background:#f0fdfa;color:#14b8a6;">➕</div><h3>إنشاء PDF</h3><p>إنشاء ملف PDF جديد من النصوص بتنسيق احترافي.</p></div>
+    <div class="card" onclick="goPage('number')"><div class="icon-box" style="background:#fdf4ff;color:#d946ef;">🔢</div><h3>ترقيم الصفحات</h3><p>إضافة أرقام الصفحات إلى ملف PDF.</p></div>
+    <div class="card" onclick="goPage('sign')"><div class="icon-box" style="background:#faf5ff;color:#a855f7;">✍️</div><h3>توقيع PDF</h3><p>إضافة توقيعك إلى ملف PDF بسهولة.</p></div>
+    <div class="card" onclick="goPage('encrypt')"><div class="icon-box" style="background:#f8fafc;color:#475569;">🔐</div><h3>تشفير PDF</h3><p>حماية ملفاتك بكلمة مرور قوية.</p></div>
+    <div class="card" onclick="goPage('forms')"><div class="icon-box" style="background:#eff6ff;color:#3b82f6;">📋</div><h3>نماذج PDF</h3><p>إنشاء وتعبئة نماذج PDF تفاعلية.</p></div>
+  </div>
+</div>
+
+<!-- AI TOOLS -->
+<div class="page" id="page-aitools">
+  <div class="page-title text-center">
+    <span class="ai-badge">AI Powered</span>
+    <h1>أدوات الذكاء الاصطناعي</h1>
+    <p>أدوات متقدمة تعيد تعريف كيفية تعاملك مع مستندات PDF</p>
+  </div>
+  <div class="grid3">
+    <div class="card" onclick="goPage('summarize')"><div class="icon-box" style="background:#eff6ff;color:#3b82f6;">🧠</div><h3>التلخيص الذكي</h3><p>لخص أي ملف PDF في ثوانٍ بذكاء اصطناعي.</p></div>
+    <div class="card" onclick="goPage('ocr')"><div class="icon-box" style="background:#eef2ff;color:#6366f1;">🔍</div><h3>استخراج نصوص OCR</h3><p>حول الصور إلى نصوص قابلة للتعديل.</p></div>
+    <div class="card" onclick="goPage('chat')"><div class="icon-box" style="background:#f0fdf4;color:#22c55e;">💬</div><h3>تحدث مع PDF</h3><p>اسأل الذكاء الاصطناعي عن محتوى الملف.</p></div>
+    <div class="card" onclick="goPage('translate')"><div class="icon-box" style="background:#f0fdfa;color:#14b8a6;">🌐</div><h3>ترجمة فورية</h3><p>ترجم محتوى PDF إلى أي لغة بذكاء.</p></div>
+    <div class="card" onclick="goPage('compare')"><div class="icon-box" style="background:#fffbeb;color:#f59e0b;">📑</div><h3>مقارنة الملفات</h3><p>قارن بين ملفين PDF واكتشف الفروق.</p></div>
+    <div class="card" onclick="goPage('aicreate')"><div class="icon-box" style="background:#faf5ff;color:#a855f7;">✨</div><h3>إنشاء بالذكاء الاصطناعي</h3><p>أنشئ ملف PDF كامل منسق احترافياً من وصف بسيط.</p></div>
+    <div class="card" onclick="goPage('studynote')"><div class="icon-box" style="background:#fee2e2;color:#ef4444;">📚</div><h3>مذكرة من كتاب</h3><p>ارفع كتابك أو ملف PDF واحصل على مذكرة منظمة وأسئلة متوقعة جاهزة للطباعة.</p></div>
+  </div>
+</div>
+
+<!-- MERGE -->
+<div class="page" id="page-merge">
+  <div class="tool-page">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#eff6ff;color:#3b82f6;">🗂️</div>
+      <h1>دمج PDF</h1><p>دمج عدة ملفات PDF في ملف واحد بسهولة.</p>
+    </div>
+    <div id="merge-upload-area">
+      <div class="drop-zone" id="merge-drop" onclick="document.getElementById('merge-input').click()" ondragover="dragOver(event,'merge-drop')" ondragleave="dragLeave('merge-drop')" ondrop="dropFiles(event,'merge')">
+        <input type="file" id="merge-input" multiple accept="application/pdf" onchange="addFiles(event,'merge')">
+        <div class="drop-icon">📂</div>
+        <h3>اسحب وأفلت ملفات PDF هنا</h3>
+        <p>أو انقر للاختيار — يمكنك إضافة أكثر من ملف</p>
+      </div>
+      <div class="file-list" id="merge-files"></div>
+      <div class="action-row" id="merge-action" style="display:none;">
+        <button class="btn-primary" onclick="mergePDFs()">🗂️ دمج الملفات</button>
+      </div>
+    </div>
+    <div id="merge-result" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- SPLIT -->
+<div class="page" id="page-split">
+  <div class="tool-page">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#eef2ff;color:#6366f1;">✂️</div>
+      <h1>تقسيم PDF</h1><p>فصل صفحة أو نطاق من ملف PDF.</p>
+    </div>
+    <div class="drop-zone" onclick="document.getElementById('split-input').click()">
+      <input type="file" id="split-input" accept="application/pdf" onchange="loadSplit(event)">
+      <div class="drop-icon">📄</div><h3>اختر ملف PDF للتقسيم</h3>
+    </div>
+    <div class="section-card" id="split-options" style="display:none;">
+      <h3>خيارات التقسيم</h3>
+      <div class="form-group"><label>من صفحة</label><input type="number" id="split-from" value="1" min="1"></div>
+      <div class="form-group"><label>إلى صفحة</label><input type="number" id="split-to" placeholder="..."></div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;" id="split-info"></p>
+      <div class="action-row"><button class="btn-primary" onclick="splitPDF()">✂️ تقسيم</button></div>
+    </div>
+    <div id="split-result"></div>
+  </div>
+</div>
+
+<!-- COMPRESS -->
+<div class="page" id="page-compress">
+  <div class="tool-page">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#f0fdf4;color:#22c55e;">📦</div>
+      <h1>ضغط PDF</h1><p>تقليل حجم ملف PDF مع الحفاظ على الجودة.</p>
+    </div>
+    <div class="info-box">⚠️ الضغط يُزيل البيانات الوصفية والخطوط الزائدة لتخفيف الحجم.</div>
+    <div class="drop-zone" onclick="document.getElementById('compress-input').click()">
+      <input type="file" id="compress-input" accept="application/pdf" onchange="loadCompress(event)">
+      <div class="drop-icon">📦</div><h3>اختر ملف PDF للضغط</h3>
+    </div>
+    <div id="compress-info" style="display:none;" class="section-card">
+      <h3 id="compress-filename"></h3>
+      <p id="compress-size" style="color:var(--muted);font-size:13px;margin-bottom:12px;"></p>
+      <div class="action-row"><button class="btn-primary" onclick="compressPDF()">📦 ضغط الملف</button></div>
+    </div>
+    <div id="compress-result"></div>
+  </div>
+</div>
+
+<!-- VIEW -->
+<div class="page" id="page-view">
+  <div class="tool-page" style="max-width:1000px;">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#ecfeff;color:#06b6d4;">👁️</div>
+      <h1>عارض PDF المتقدم</h1><p>تصفح ملفاتك صفحة بصفحة مع أدوات تحكم كاملة.</p>
+    </div>
+    <div class="drop-zone" onclick="document.getElementById('view-input').click()" id="view-drop">
+      <input type="file" id="view-input" accept="application/pdf" onchange="loadPDFView(event)">
+      <div class="drop-icon">👁️</div><h3>اختر ملف PDF للعرض</h3>
+    </div>
+    <div id="view-viewer-container" style="display:none;" class="section-card">
+      <div class="viewer-toolbar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;padding-bottom:10px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="btn-secondary" onclick="viewPrevPage()" style="padding:4px 10px;">السابق</button>
+          <span style="font-size:14px;color:var(--text);"><span id="view-page-num">1</span> / <span id="view-page-count">0</span></span>
+          <button class="btn-secondary" onclick="viewNextPage()" style="padding:4px 10px;">التالي</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="btn-secondary" onclick="viewZoomOut()" style="padding:4px 10px;">➖</button>
+          <span id="view-zoom-val" style="font-size:13px;width:40px;text-align:center;">100%</span>
+          <button class="btn-secondary" onclick="viewZoomIn()" style="padding:4px 10px;">➕</button>
+        </div>
+        <button class="btn-secondary" onclick="resetView()" style="font-size:12px;padding:4px 10px;">🔄 ملف آخر</button>
+      </div>
+      <div id="pdf-view-canvas-wrapper" style="overflow:auto;background:#cbd5e1;padding:20px;border-radius:8px;max-height:800px;display:flex;justify-content:center;">
+        <canvas id="view-pdf-canvas" style="background:#fff;box-shadow:0 10px 25px rgba(0,0,0,0.2);"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IMAGE TO PDF -->
+<div class="page" id="page-img2pdf">
+  <div class="tool-page">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#fff7ed;color:#f97316;">🖼️</div>
+      <h1>تحويل الصور إلى PDF</h1><p>حوّل صورك (JPG, PNG) إلى مستندات PDF بضغطة واحدة.</p>
+    </div>
+    
+    <div class="section-card">
+      <div id="img2pdf-drop" class="drop-zone" onclick="document.getElementById('img2pdf-input').click()">
+        <input type="file" id="img2pdf-input" accept="image/*" multiple onchange="handleImgToPdfFiles(event)" hidden>
+        <div class="drop-icon">➕</div>
+        <p>ارفع الصور هنا (يمكنك اختيار ملفات متعددة)</p>
+      </div>
+
+      <div id="img2pdf-preview-area" style="display:none;margin-top:20px;">
+        <h3 style="margin-bottom:15px;font-size:16px;">الصور المختارة:</h3>
+        <div id="img2pdf-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(120px, 1fr));gap:15px;margin-bottom:20px;"></div>
+        
+        <div class="action-row" style="justify-content:center;border-top:1px solid #eee;padding-top:20px;">
+           <button class="btn-ai" onclick="convertImagesToPdf()" id="btn-convert-img">
+             <span class="btn-ai-icon">🚀</span>
+             <span>تحويل إلى PDF وتحميل</span>
+           </button>
+           <button class="btn-secondary" onclick="resetImgToPdf()">🗑️ مسح الكل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="page" id="page-history">
+  <div class="tool-page">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#f1f5f9;color:#475569;">🕒</div>
+      <h1>سجل العمليات</h1>
+      <p>استعرض الملفات والعمليات التي قمت بها سابقاً. يتم حفظ السجل لسهولة الوصول إليه.</p>
+    </div>
+    
+    <div class="section-card" id="history-content">
+      <div id="history-loading" style="text-align:center; padding:40px;">
+        <div class="spinner" style="margin-bottom:15px;"></div>
+        <p>جاري تحميل السجل...</p>
+      </div>
+      
+      <div id="history-empty" style="display:none; text-align:center; padding:40px;">
+        <div style="font-size:40px; margin-bottom:15px;">📂</div>
+        <h3>لا يوجد سجل حتى الآن</h3>
+        <p>ابدأ باستخدام الأدوات لتظهر لك قائمة بملفاتك هنا.</p>
+      </div>
+      
+      <div id="history-logged-out" style="display:none; text-align:center; padding:40px;">
+        <div style="font-size:40px; margin-bottom:15px;">👤</div>
+        <h3>يجب تسجيل الدخول</h3>
+        <p>يرجى تسجيل الدخول لمشاهدة سجل عملياتك.</p>
+      </div>
+
+      <div id="history-list" class="history-list" style="display:none;">
+        <!-- History items will be injected here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE — الأداة المحدّثة -->
+<div class="page" id="page-create">
+  <div class="tool-page">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#f0fdfa;color:#14b8a6;">➕</div>
+      <h1>إنشاء PDF</h1>
+      <p>إنشاء ملف PDF احترافي من نص — أو دعِ الذكاء الاصطناعي ينسّقه بشكل رائع</p>
+    </div>
+    <div class="section-card">
+      <div class="form-group">
+        <label>عنوان المستند</label>
+        <input type="text" id="create-title" placeholder="عنوان...">
+      </div>
+      <div class="form-group">
+        <label>المحتوى</label>
+        <textarea id="create-content" rows="10" placeholder="اكتب محتوى المستند هنا..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label>نوع الخط</label>
+          <select id="create-font">
+            <option value="Cairo">Cairo (عربي)</option>
+            <option value="Tajawal">Tajawal (عربي)</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Courier New">Courier New</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>حجم الخط</label>
+          <select id="create-fontsize">
+            <option value="11">صغير — 11px</option>
+            <option value="13" selected>متوسط — 13px</option>
+            <option value="15">كبير — 15px</option>
+            <option value="18">كبير جداً — 18px</option>
+          </select>
+        </div>
+      </div>
+      <div class="action-row" style="gap:10px;flex-wrap:wrap;justify-content:flex-start;">
+        <button class="btn-primary" onclick="createPDF()">➕ إنشاء PDF عادي</button>
+        <button class="btn-ai" onclick="aiFormatAndCreate()" id="btn-ai-format">
+          <span class="btn-ai-icon">✨</span>
+          <span>تنسيق احترافي بالـ AI</span>
+        </button>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;padding-right:4px;">
+        💡 <strong>إنشاء عادي:</strong> بدون إنترنت &nbsp;|&nbsp; <strong>✨ تنسيق AI:</strong> يجمّل ويرتّب المحتوى باستخدام الذكاء الاصطناعي
+      </p>
+    </div>
+    <div id="create-result"></div>
+  </div>
+</div>
+
+<!-- NUMBER -->
+<div class="page" id="page-number">
+  <div class="tool-page">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#fdf4ff;color:#d946ef;">🔢</div>
+      <h1>ترقيم الصفحات</h1><p>إضافة أرقام الصفحات إلى ملف PDF.</p>
+    </div>
+    <div class="drop-zone" onclick="document.getElementById('number-input').click()">
+      <input type="file" id="number-input" accept="application/pdf" onchange="loadNumber(event)">
+      <div class="drop-icon">🔢</div><h3>اختر ملف PDF</h3>
+    </div>
+    <div id="number-options" style="display:none;" class="section-card">
+      <h3>خيارات الترقيم</h3>
+      <div class="form-row">
+        <div class="form-group"><label>الموضع</label>
+          <select id="number-pos">
+            <option value="bottom-center">أسفل - وسط</option>
+            <option value="bottom-right">أسفل - يمين</option>
+            <option value="bottom-left">أسفل - يسار</option>
+            <option value="top-center">أعلى - وسط</option>
+          </select>
+        </div>
+        <div class="form-group"><label>البداية من</label><input type="number" id="number-start" value="1" min="1"></div>
+      </div>
+      <div class="action-row"><button class="btn-primary" onclick="numberPDF()">🔢 إضافة الأرقام</button></div>
+    </div>
+    <div id="number-result"></div>
+  </div>
+</div>
+
+<!-- SIGN -->
+<div class="page" id="page-sign">
+  <div class="tool-page" style="max-width:1100px;">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#faf5ff;color:#a855f7;">✍️</div>
+      <h1>توقيع PDF الذكي</h1><p>ارسم توقيعك وضعه في أي مكان داخل ملفاتك.</p>
+    </div>
+
+    <div class="grid-2-1">
+      <!-- PDF Preview & Interaction -->
+      <div class="section-card" id="sign-step-pdf" style="min-height:400px;display:flex;flex-direction:column;">
+        <h3>1. اختر ملف PDF للبدء بالتوقيع</h3>
+        <div id="sign-pdf-drop" class="drop-zone" onclick="document.getElementById('sign-pdf-input').click()" style="padding:40px;margin-bottom:15px;">
+           <input type="file" id="sign-pdf-input" accept="application/pdf" onchange="loadSignPdf(event)">
+           <div class="drop-icon" style="font-size:32px;">📄</div>
+           <p>اختر الملف المراد توقيعه</p>
+        </div>
+        
+        <div id="sign-viewer-wrap" style="display:none;flex-grow:1;">
+          <div class="viewer-toolbar" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;">
+             <span>انقر على المكان المطلوب لوضع التوقيع</span>
+             <div style="display:flex;gap:5px;">
+                <button class="btn-secondary" onclick="signPrevPage()" style="padding:2px 8px;">السابق</button>
+                <span id="sign-page-info">1/1</span>
+                <button class="btn-secondary" onclick="signNextPage()" style="padding:2px 8px;">التالي</button>
+             </div>
+          </div>
+          <div id="sign-pdf-container" style="position:relative;background:#eee;border-radius:8px;overflow:auto;max-height:600px;display:flex;justify-content:center;cursor:crosshair;">
+             <canvas id="sign-pdf-canvas" style="background:#fff;"></canvas>
+             <div id="sign-overlay-indicator" style="position:absolute;pointer-events:none;display:none;border:2px dashed #1d4ed8;background:rgba(29, 78, 216, 0.1);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signature Drawing Pad -->
+      <div class="section-card" style="display:flex;flex-direction:column;">
+        <h3>2. ارسم توقيعك</h3>
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;padding:5px;">
+           <canvas id="sig-canvas" width="280" height="150" style="background:white;cursor:crosshair;touch-action:none;display:block;margin:0 auto;border-radius:4px;"></canvas>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:15px;">
+           <button class="btn-secondary" style="flex:1;font-size:12px;padding:6px;" onclick="clearSig()">🗑️ مسح</button>
+           <button class="btn-primary" style="flex:1;font-size:12px;padding:6px;" onclick="saveSigToLibrary()">💾 حفظ</button>
+           <button class="btn-secondary" style="flex:1.2;font-size:12px;padding:6px;" onclick="downloadCurrentSig()">⬇️ تحميل PNG</button>
+        </div>
+        
+        <div id="sig-library-wrap" style="display:none;">
+           <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">تواقيعك المحفوظة:</p>
+           <div id="sig-library" style="display:flex;gap:10px;flex-wrap:wrap;padding:10px;background:#f1f5f9;border-radius:8px;margin-bottom:15px;"></div>
+        </div>
+
+        <div id="sign-action-panel" style="display:none;margin-top:auto;border-top:1px solid #eee;padding-top:15px;">
+           <button class="btn-ai" onclick="embedAndDownload()" style="width:100%;" id="btn-sign-embed">
+             <span class="btn-ai-icon">✍️</span>
+             <span>حفظ التوقيع على الـ PDF</span>
+           </button>
+           <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">سيتم دمج التوقيع في المكان الذي اخترته</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ENCRYPTION -->
+<div class="page" id="page-encryption">
+  <div class="tool-page">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#f0fdf4;color:#16a34a;">🔒</div>
+      <h1>التشفير العسكري</h1><p>تشفير AES-256-GCM حقيقي — خارج المتصفح تماماً.</p>
+    </div>
+    <div class="enc-badge">🛡️ AES-256-GCM · PBKDF2 · 310,000 iter</div>
+    <div class="section-card">
+      <div class="form-group"><label>اختر ملفاً للتشفير</label><input type="file" id="enc-file" style="padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);width:100%;font-family:inherit;"></div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="text" id="enc-pass" placeholder="أدخل كلمة مرور قوية...">
+        <div class="strength-bar-wrap" id="strength-bars">
+          <div class="strength-seg" id="s1"></div><div class="strength-seg" id="s2"></div>
+          <div class="strength-seg" id="s3"></div><div class="strength-seg" id="s4"></div>
+        </div>
+        <p id="strength-label" style="font-size:12px;color:var(--muted);margin-top:4px;"></p>
+      </div>
+      <div class="action-row"><button class="btn-primary" onclick="encryptFile()">🔒 تشفير الملف</button></div>
+    </div>
+    <div class="section-card" style="margin-top:16px;">
+      <h3>فك التشفير</h3>
+      <div class="form-group"><label>ملف مشفّر (.enc)</label><input type="file" id="dec-file" style="padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);width:100%;font-family:inherit;"></div>
+      <div class="form-group"><label>كلمة المرور</label><input type="text" id="dec-pass" placeholder="كلمة المرور..."></div>
+      <div class="action-row"><button class="btn-primary" onclick="decryptFile()">🔓 فك التشفير</button></div>
+    </div>
+    <div id="enc-result"></div>
+  </div>
+</div>
+
+<!-- ENCRYPT -->
+<div class="page" id="page-encrypt">
+  <div class="tool-page">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#f8fafc;color:#475569;">🔐</div>
+      <h1>تشفير PDF</h1><p>أضف كلمة مرور لحماية ملفك.</p>
+    </div>
+    <div class="drop-zone" onclick="document.getElementById('encpdf-input').click()">
+      <input type="file" id="encpdf-input" accept="application/pdf" onchange="loadEncPdf(event)">
+      <div class="drop-icon">🔐</div><h3>اختر ملف PDF</h3>
+    </div>
+    <div id="encpdf-options" style="display:none;" class="section-card">
+      <div class="form-group"><label>كلمة المرور</label><input type="text" id="encpdf-pass" placeholder="كلمة مرور قوية..."></div>
+      <div class="action-row"><button class="btn-primary" onclick="encryptPDF()">🔐 تشفير</button></div>
+    </div>
+    <div id="encpdf-result"></div>
+  </div>
+</div>
+
+<!-- ORGANIZE -->
+<div class="page" id="page-organize">
+  <div class="tool-page" style="max-width:900px;">
+    <div class="tool-header">
+      <div class="tool-icon-lg" style="background:#f0f9ff;color:#0ea5e9;">🗂️</div>
+      <h1>تنظيم الصفحات</h1><p>رتّب صفحات PDF واحذف ما تريد.</p>
+    </div>
+    <div class="drop-zone" onclick="document.getElementById('org-input').click()" id="org-drop">
+      <input type="file" id="org-input" accept="application/pdf" onchange="loadOrganize(event)">
+      <div class="drop-icon">🗂️</div><h3>اختر ملف PDF</h3>
+    </div>
+    <div id="org-area" style="display:none;">
+      <div class="section-card">
+        <h3>صفحات الملف — اسحب لإعادة الترتيب | انقر ✖ للحذف</h3>
+        <div class="thumb-grid" id="org-grid"></div>
+        <div class="action-row"><button class="btn-primary" onclick="applyOrganize()">💾 حفظ الترتيب الجديد</button></div>
+      </div>
+    </div>
+    <div id="org-result"></div>
+  </div>
+</div>
+
+<!-- TEMPLATES -->
+<div class="page" id="page-templates">
+  <div class="page-title text-center">
+    <h1>القوالب الجاهزة</h1><p>اختر قالباً وعدّل عليه مباشرة</p>
+  </div>
+  <div class="grid3">
+    <div class="card" onclick="useTemplate('cv')"><div class="icon-box" style="background:#eff6ff;color:#3b82f6;">📋</div><h3>السيرة الذاتية</h3><p>قالب سيرة ذاتية احترافي جاهز للتخصيص.</p></div>
+    <div class="card" onclick="useTemplate('invoice')"><div class="icon-box" style="background:#f0fdf4;color:#22c55e;">🧾</div><h3>الفاتورة التجارية</h3><p>فاتورة تجارية احترافية قابلة للتعديل.</p></div>
+    <div class="card" onclick="useTemplate('letter')"><div class="icon-box" style="background:#fdf4ff;color:#d946ef;">📝</div><h3>الخطاب الرسمي</h3><p>خطاب رسمي بتنسيق مناسب للمراسلات.</p></div>
+    <div class="card" onclick="useTemplate('report')"><div class="icon-box" style="background:#fff7ed;color:#f97316;">📊</div><h3>تقرير عمل</h3><p>قالب تقرير عمل منظّم وواضح.</p></div>
+    <div class="card" onclick="useTemplate('contract')"><div class="icon-box" style="background:#f0fdfa;color:#14b8a6;">📃</div><h3>عقد عمل</h3><p>عقد عمل قانوني جاهز للتخصيص.</p></div>
+    <div class="card" onclick="useTemplate('proposal')"><div class="icon-box" style="background:#faf5ff;color:#a855f7;">💡</div><h3>عرض مشروع</h3><p>قالب عرض تقديمي لمشروعك.</p></div>
+  </div>
+  <div id="template-editor" style="display:none;" class="section-card">
+    <h3 id="template-title"></h3>
+    <textarea id="template-content" rows="12"></textarea>
+    <div class="action-row">
+      <button class="btn-primary" onclick="exportTemplate()">⬇️ تصدير كـ PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARIZE -->
+<div class="page" id="page-summarize">
+  <div class="tool-page">
+    <div class="tool-header">
+      <span class="ai-badge">AI · Gemini</span>
+      <div class="tool-icon-lg" style="background:#eff6ff;color:#3b82f6;">🧠</div>
+      <h1>التلخيص الذكي</h1><p>لخص أي ملف PDF في ثوانٍ باستخدام الذكاء الاصطناعي.</p>
+    </div>
+    <div class="drop-zone" onclick="document.getElementById('sum-input').click()" id="sum-dz">
+      <input type="file" id="sum-input" accept="application/pdf" onchange="handleSumFile(this.files[0])">
+      <div class="drop-icon">📄</div>
+      <h3>ارفع ملف PDF للتلخيص</h3>
+      <p>يستخرج الذكاء الاصطناعي النقاط الرئيسية في ثوانٍ</p>
+    </div>
+    <div class="recent-files-container" data-tool="summarize"></div>
+    <div id="sum-file-info" style="display:none;" class="section-card">
+      <h3 id="sum-file-name"></h3>
+      <div class="form-group" style="margin-top:12px;">
+        <label>نوع التلخيص</label>
+        <select id="sum-type">
+          <option value="short">ملخص قصير (نقاط رئيسية)</option>
+          <option value="detailed">ملخص تفصيلي</option>
+          <option value="bullets">نقاط مُرقَّمة</option>
+        </select>
+      </div>
+      <div class="action-row"><button class="btn-primary" onclick="runSummarize()">🧠 تلخيص الآن</button></div>
+    </div>
+    <div id="sum-result"></div>
+  </div>
+</div>
+
+<!-- STUDYNOTE -->
+<div class="page" id="page-studynote">
+  <div class="tool-page">
+    <div class="tool-header">
+      <span class="ai-badge">AI · Gemini</span>
+      <div class="tool-icon-lg" style="background:#fee2e2;color:#ef4444;">📚</div>
+      <h1>مذكرة من كتاب</h1><p>ارفع كتابك أو أي ملف PDF واحصل على مذكرة منظمة وأسئلة متوقعة جاهزة للطباعة.</p>
+    </div>
+    <div class="drop-zone" onclick="document.getElementById('studynote-input').click()" id="studynote-dz">
+      <input type="file" id="studynote-input" accept="application/pdf" onchange="handleStudynoteFile(this.files[0])">
+      <div class="drop-icon">📄</div>
+      <h3>ارفع الكتاب أو الملف</h3>
+      <p>يتم تحليل الكتاب لإنشاء مذكرة وأسئلة متوقعة</p>
+    </div>
+    <div class="recent-files-container" data-tool="studynote"></div>
+    <div id="studynote-file-info" style="display:none;" class="section-card">
+      <h3 id="studynote-file-name"></h3>
+      <div class="action-row"><button class="btn-primary" onclick="runStudynote()">📚 إنشاء مذكرة وأسئلة</button></div>
+    </div>
+    <div id="studynote-result"></div>
+  </div>
+</div>
+
+<!-- OCR -->
+<div class="page" id="page-ocr">
+  <div class="tool-page">
+    <div class="tool-header">
+      <span class="ai-badge">AI · Gemini</span>
+      <div class="tool-icon-lg" style="background:#eef2ff;color:#6366f1;">🔍</div>
+      <h1>استخراج نصوص OCR</h1><p>استخراج النصوص من الصور وملفات الـ PDF الممسوحة ضوئياً بدقة متناهية.</p>
+    </div>
+    <div class="info-box" style="background:#edfaff;border-color:#bde5f8;color:#00529b;">⚡ معزز بنموذج Gemini 3.5 لضمان دقة متناهية غير مسبوقة ودعم كامل للغة العربية.</div>
+    <div class="drop-zone" onclick="document.getElementById('ocr-input').click()" id="ocr-dz">
+      <input type="file" id="ocr-input" accept="image/*,application/pdf" onchange="handleOcrFile(this.files[0])">
+      <div class="drop-icon">🔍</div>
+      <h3>ارفع صورة أو ملف PDF لاستخراج النص</h3>
+      <p>PNG, JPG, WEBP, PDF — يدعم اللغة العربية بكفاءة عالية</p>
+    </div>
+    <div id="ocr-result"></div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="page" id="page-chat">
+  <div class="tool-page">
+    <div class="tool-header">
+      <span class="ai-badge">AI · Gemini</span>
+      <div class="tool-icon-lg" style="background:#f0fdf4;color:#22c55e;">💬</div>
+      <h1>تحدث مع PDF</h1><p>اطرح أسئلة على مستنداتك واحصل على إجابات.</p>
+    </div>
+    <div class="drop-zone" onclick="document.getElementById('chat-input').click()" id="chat-dz">
+      <input type="file" id="chat-input" accept="application/pdf" onchange="handleChatFile(this.files[0])">
+      <div class="drop-icon">💬</div><h3>ارفع ملف PDF وابدأ الدردشة</h3>
+    </div>
+    <div class="recent-files-container" data-tool="chat"></div>
+    <div id="chat-area" style="display:none;" class="section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="chat-file-name" style="font-size:14px;color:var(--muted);"></h3>
+        <button class="btn-secondary" style="padding:6px 12px;font-size:12px;" onclick="resetChat()">🔄 ملف آخر</button>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-q" placeholder="اسأل سؤالاً عن الملف..." onkeydown="if(event.key==='Enter')sendChatMsg()">
+        <button class="btn-primary" onclick="sendChatMsg()" style="padding:10px 18px;">إرسال ➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSLATE -->
+<div class="page" id="page-translate">
+  <div class="tool-page">
+    <div class="tool-header">
+      <span class="ai-badge">AI · Gemini</span>
+      <div class="tool-icon-lg" style="background:#f0fdfa;color:#14b8a6;">🌐</div>
+      <h1>ترجمة فورية</h1><p>ترجم محتوى PDF إلى أي لغة.</p>
+    </div>
+    <div class="drop-zone" onclick="document.getElementById('tr-input').click()" id="tr-dz">
+      <input type="file" id="tr-input" accept="application/pdf" onchange="handleTrFile(this.files[0])">
+      <div class="drop-icon">🌐</div><h3>ارفع ملف PDF للترجمة</h3>
+    </div>
+    <div class="recent-files-container" data-tool="translate"></div>
+    <div id="tr-options" style="display:none;" class="section-card">
+      <h3 id="tr-file-name"></h3>
+      <div class="form-group" style="margin-top:12px;">
+        <label>ترجم إلى</label>
+        <select id="tr-lang">
+          <option value="العربية">العربية</option>
+          <option value="English">English</option>
+          <option value="Français">Français</option>
+          <option value="Español">Español</option>
+          <option value="Deutsch">Deutsch</option>
+          <option value="中文">中文</option>
+        </select>
+      </div>
+      <div class="action-row"><button class="btn-primary" onclick="runTranslate()">🌐 ترجمة الآن</button></div>
+    </div>
+    <div id="tr-result"></div>
+  </div>
+</div>
+
+<!-- COMPARE -->
+<div class="page" id="page-compare">
+  <div class="tool-page">
+    <div class="tool-header">
+      <span class="ai-badge">AI · Gemini</span>
+      <div class="tool-icon-lg" style="background:#fffbeb;color:#f59e0b;">📑</div>
+      <h1>مقارنة الملفات</h1><p>قارن بين ملفين PDF واكتشف الفروق.</p>
+    </div>
+    <div class="form-row">
+      <div>
+        <div class="drop-zone" onclick="document.getElementById('cmp-input1').click()" style="padding:30px 20px;">
+          <input type="file" id="cmp-input1" accept="application/pdf" onchange="handleCmpFile(this.files[0],1)">
+          <div class="drop-icon" style="font-size:28px;">📄</div>
+          <h3 style="font-size:14px;">الملف الأول</h3>
+          <p id="cmp-name1" style="color:var(--blue);font-size:12px;margin-top:6px;"></p>
+        </div>
+        <div class="recent-files-container" data-tool="compare1"></div>
+      </div>
+      <div>
+        <div class="drop-zone" onclick="document.getElementById('cmp-input2').click()" style="padding:30px 20px;">
+          <input type="file" id="cmp-input2" accept="application/pdf" onchange="handleCmpFile(this.files[0],2)">
+          <div class="drop-icon" style="font-size:28px;">📄</div>
+          <h3 style="font-size:14px;">الملف الثاني</h3>
+          <p id="cmp-name2" style="color:var(--blue);font-size:12px;margin-top:6px;"></p>
+        </div>
+        <div class="recent-files-container" data-tool="compare2"></div>
+      </div>
+    </div>
+    <div class="action-row" id="cmp-action" style="display:none;">
+      <button class="btn-primary" onclick="runCompare()">📑 مقارنة الآن</button>
+    </div>
+    <div id="cmp-result"></div>
+  </div>
+</div>
+
+<!-- AI CREATE -->
+<div class="page" id="page-aicreate">
+  <div class="tool-page">
+    <div class="tool-header">
+      <span class="ai-badge">AI · Gemini</span>
+      <div class="tool-icon-lg" style="background:#faf5ff;color:#a855f7;">✨</div>
+      <h1>إنشاء بالذكاء الاصطناعي</h1>
+      <p>أنشئ ملف PDF منسق بشكل احترافي وفريد من وصف بسيط.</p>
+    </div>
+    <div class="section-card">
+      <div class="form-group">
+        <label>اوصف الملف الذي تريد إنشاءه</label>
+        <textarea id="aicreate-desc" rows="5" placeholder="مثال: أنشئ لي تقرير عمل أسبوعي يشمل الإنجازات والتحديات وخطة الأسبوع القادم..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>نوع المستند</label>
+        <select id="aic-type">
+          <option value="report">تقرير</option>
+          <option value="letter">خطاب رسمي</option>
+          <option value="proposal">عرض مشروع</option>
+          <option value="summary">ملخص</option>
+          <option value="plan">خطة عمل</option>
+          <option value="cv">سيرة ذاتية</option>
+          <option value="other">آخر</option>
+        </select>
+      </div>
+      <div class="action-row">
+        <button class="btn-ai" onclick="runAiCreate()" id="btn-aic-run">
+          <span class="btn-ai-icon">✨</span>
+          <span>إنشاء وتنسيق احترافي</span>
+        </button>
+      </div>
+    </div>
+    <div id="aic-result"></div>
+  </div>
+</div>
+
+<!-- FORMS -->
+<div class="page" id="page-forms">
+  <div id="react-forms-root"></div>
+</div>
+
+</main>
+<footer>
+  <span>GeneralPDF © 2025 — جميع العمليات تتم في متصفحك محلياً</span>
+</footer>
+<div id="toast"></div>
+
+
+</body>
+</html>
